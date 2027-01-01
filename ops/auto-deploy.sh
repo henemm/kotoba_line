@@ -145,8 +145,8 @@ main() {
   local rollback="$ROOT/app.rollback" log; log=$(mktemp)
   rm -rf "$rollback"; [[ -d $APP_DIR ]] && cp -a "$APP_DIR" "$rollback"
   if $full; then
-    mkdir -p "$BACKUPS"
-    python3 - "$DB" "$BACKUPS/kotoba-$(date -u +%Y%m%dT%H%M%SZ).sqlite" <<'PY' || { notify actions "🔴 ことばライン: Sicherheitskopie der Datenbank fehlgeschlagen, ${target:0:7} wurde NICHT eingespielt."; return 1; }
+    # Her data: the copy is created for this account only (henemm-security#1064).
+    ( umask 077; mkdir -p "$BACKUPS" && python3 - "$DB" "$BACKUPS/kotoba-$(date -u +%Y%m%dT%H%M%SZ).sqlite" ) <<'PY' || { notify actions "🔴 ことばライン: Sicherheitskopie der Datenbank fehlgeschlagen, ${target:0:7} wurde NICHT eingespielt."; return 1; }
 import sqlite3, sys
 src = sqlite3.connect(sys.argv[1]); dst = sqlite3.connect(sys.argv[2])
 src.backup(dst); dst.close(); src.close()
